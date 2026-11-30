@@ -642,3 +642,213 @@ print(result)
 # tool: Contains the results returned by an executed tool.
 
 print(json.dumps(messages, indent=2, default=str))
+
+# --- Lesson 04 ---
+
+from smolagents import ToolCallingAgent, OpenAIServerModel, tool, CodeAgent
+
+# Q7
+
+csv_manager = csv_backend
+
+@tool
+def compute_correlation(col1: str, col2: str) -> dict:
+    """Compute the Pearson correlation between two columns in the loaded CSV.
+
+    Args:
+        col1: Name of the first column.
+        col2: Name of the second column.
+
+    Returns:
+        A dictionary containing the column names, Pearson correlation,
+        and p-value, or an error message.
+    """
+    return csv_manager.compute_correlation(col1, col2)
+
+
+print(compute_correlation.description)
+
+# Comparison with Q4:
+# In Q4, I manually created a JSON schema describing the tool's name, parameters, types, and description.
+# Smolagents generates this information automatically from the function name, type hints, and Google-style docstring.
+# To generate a good description, the developer must provide a clear function name, accurate type hints, and a detailed docstring explaining
+# the tool's purpose, arguments, and return value.
+
+
+# Q8
+
+@tool
+def list_csv_files() -> dict:
+    """List the CSV files available in the resources folder.
+
+    Returns:
+        A dictionary containing the available CSV filenames.
+    """
+    return csv_manager.list_csv_files()
+
+
+@tool
+def load_csv(filename: str) -> dict:
+    """Load a CSV file and make it the active dataset.
+
+    Args:
+        filename: The name of the CSV file to load.
+
+    Returns:
+        A dictionary with the loading status and column names.
+    """
+    return csv_manager.load_csv(filename)
+
+
+@tool
+def get_columns() -> list[str] | dict:
+    """Get the column names from the currently loaded CSV.
+
+    Returns:
+        A list of column names, or an error dictionary.
+    """
+    return csv_manager.get_columns()
+
+
+@tool
+def summarize_columns(columns: list[str] | None = None) -> dict:
+    """Generate summary statistics for selected columns.
+
+    Args:
+        columns: Optional list of column names to summarize.
+
+    Returns:
+        A dictionary containing summary statistics.
+    """
+    return csv_manager.summarize_columns(columns)
+
+
+@tool
+def describe_column(column: str) -> dict:
+    """Describe a single column in the currently loaded CSV.
+
+    Args:
+        column: The name of the column to describe.
+
+    Returns:
+        A dictionary containing descriptive statistics.
+    """
+    return csv_manager.describe_column(column)
+
+
+@tool
+def plot_data(y: str, x: str | None = None, plot_type: str = "line") -> str | dict:
+    """Create a plot using columns from the currently loaded CSV.
+
+    Args:
+        y: Column to display on the y-axis.
+        x: Optional column to display on the x-axis.
+        plot_type: Type of plot, either line or scatter.
+
+    Returns:
+        A success message or an error result.
+    """
+    return csv_manager.plot_data(y=y, x=x, plot_type=plot_type)
+
+
+# Include all the tools from Lesson 04, plus compute_correlation from Q7.
+TOOLS = [
+    list_csv_files,
+    load_csv,
+    get_columns,
+    summarize_columns,
+    describe_column,
+    plot_data,
+    compute_correlation,
+]
+print([tool.name for tool in TOOLS])
+
+model_to_use = "gpt-4o-mini"
+
+model = OpenAIServerModel(
+    api_key=client.api_key,
+    model_id=model_to_use,
+)
+
+SMOLAGENTS_SYSTEM_PROMPT = (
+    "You are a small data assistant to help analyze files stored in resources/. "
+    "Use the available tools to do any work requested (do not guess). "
+    "Keep answers short and student-friendly."
+)
+
+tool_agent = ToolCallingAgent(
+    tools=TOOLS,
+    model=model,
+    instructions=SMOLAGENTS_SYSTEM_PROMPT,
+)
+
+
+SMOLAGENTS_SYSTEM_PROMPT = (
+    "You are a small data assistant to help analyze files stored in resources/. "
+    "Use the available tools to do any work requested (do not guess). "
+    "Keep answers short and student-friendly."
+)
+
+tool_agent = ToolCallingAgent(
+    tools=TOOLS,
+    model=model,
+    instructions=SMOLAGENTS_SYSTEM_PROMPT,
+)
+
+CODE_INSTRUCTIONS = """
+You are a helpful CSV analysis assistant.
+
+You can do two kinds of actions:
+1. Call the provided tools.
+2. Write and execute Python code when tools are not enough.
+
+Rules:
+- Prefer tools for simple tasks.
+- If the user requests plot styling that plot_data cannot control,
+  write matplotlib code directly instead.
+- Be honest about what you actually did.
+- Assume the active dataset lives in csv_manager.df after a CSV is loaded.
+"""
+
+code_agent = CodeAgent(
+    tools=TOOLS,
+    model=model,
+    instructions=CODE_INSTRUCTIONS,
+    additional_authorized_imports=["pandas", "matplotlib.pyplot", "numpy"],
+    max_steps=8,
+)
+
+prompt = "Load bike_commute.csv. Plot avg_heart_rate vs duration_min as a scatter plot with green dots."
+
+response_tool = tool_agent.run(prompt)
+response_code = code_agent.run(
+    prompt,
+    additional_args={"csv_manager": csv_manager},
+)
+
+print("\nToolCallingAgent response:")
+print(response_tool)
+
+print("\nCodeAgent response:")
+print(response_code)
+
+# Comparison:
+# The ToolCallingAgent used the predefined plot_data tool to create a scatter plot, but it could not change the dot color because the tool does not
+# support a color parameter.
+#
+# The CodeAgent generated its own Python code using matplotlib and explicitly set the dot color to green. It encountered a GUI error initially, but
+# eventually saved the plot as a PNG file.
+#
+# This shows that ToolCallingAgent is more useful for simple, predefined tasks that can be handled by existing tools. 
+# CodeAgent is more flexible when a task requires custom code or functionality beyond the available tools.
+
+
+# Q9
+#
+# 1. A ToolCallingAgent would be a better choice for a task such as loading a CSV file and calculating the correlation between two columns.
+#    This task is a good fit because it is clearly defined and can be completed using existing, predefined tools.
+#    There is no need to generate new code.
+
+# 2. One meaningful risk of using a CodeAgent is that it generates and executes its own Python code. 
+#    The generated code could contain errors or perform unintended or potentially harmful actions.
+#    A ToolCallingAgent is more restricted because it can only call the tools provided to it.

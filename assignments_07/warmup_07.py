@@ -622,3 +622,23 @@ def run_agent():
         print(f"\nAssistant: {assistant_text}\n")
 
 run_agent()
+
+# Q5
+
+messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+
+result = run_agent_cycle(
+    messages,
+    "Load bike_commute.csv and compute the correlation between avg_traffic_density and avg_speed_kmh."
+)
+
+print(result)
+
+# Q6: Print the full messages list to inspect the ReAct loop
+
+# system: Defines the agent's instructions and behavior.
+# user: Contains the user's request.
+# assistant: Contains the agent's reasoning, tool calls, and final response.
+# tool: Contains the results returned by an executed tool.
+
+print(json.dumps(messages, indent=2, default=str))

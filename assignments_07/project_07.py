@@ -271,19 +271,12 @@ agent = CodeAgent(
 
 queries = [
     "Load the happiness data and tell me its shape and column names.",
-
     "Summarize the happiness_score column.",
-
     "What is the correlation between gdp_per_capita and happiness_score? Is it statistically significant?",
-
     "Show me the top 5 happiest countries in 2020.",
-
-    (
-        "Plot happiness_score over the years as a line chart, "
-        "with one line per region. Save the plot to "
-        f"{OUTPUT_DIR / 'happiness_by_region.png'}."
-    ),
+    "Plot happiness_score over the years as a line chart, with one line per region. Save the plot to outputs/happiness_by_region.png.",
 ]
+
 
 for index, query in enumerate(queries):
 

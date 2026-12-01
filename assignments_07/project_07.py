@@ -266,108 +266,102 @@ agent = CodeAgent(
     ],
     max_steps=8,
 )
+if __name__ == "__main__":
+    # Task 3: Run Guided Queries
 
-# Task 3: Run Guided Queries
-
-queries = [
-    "Load the happiness data and tell me its shape and column names.",
-    "Summarize the happiness_score column.",
-    "What is the correlation between gdp_per_capita and happiness_score? Is it statistically significant?",
-    "Show me the top 5 happiest countries in 2020.",
-    "Plot happiness_score over the years as a line chart, with one line per region. Save the plot to outputs/happiness_by_region.png.",
-]
+    queries = [
+        "Load the happiness data and tell me its shape and column names.",
+        "Summarize the happiness_score column.",
+        "What is the correlation between gdp_per_capita and happiness_score? Is it statistically significant?",
+        "Show me the top 5 happiest countries in 2020.",
+        "Plot happiness_score over the years as a line chart, with one line per region. Save the plot to outputs/happiness_by_region.png.",
+    ]
 
 
-for index, query in enumerate(queries):
+    for index, query in enumerate(queries):
 
-    print(f"\n--- Query {index + 1}: {query} ---")
+        print(f"\n--- Query {index + 1}: {query} ---")
 
-    if index == 0:
-        response = agent.run(query, reset=False)
+        if index == 0:
+            response = agent.run(query, reset=False)
 
+        else:
+            response = agent.run(
+                query,
+                reset=False,
+                additional_args={
+                    "df": df,
+                    "output_dir": str(OUTPUT_DIR),
+                },
+            )
+
+        print(response)
+
+    plot_path = OUTPUT_DIR / "happiness_by_region.png"
+
+    if plot_path.exists():
+        print(f"\nPlot successfully saved: {plot_path}")
     else:
-        response = agent.run(
-            query,
-            reset=False,
-            additional_args={
-                "df": df,
-                "output_dir": str(OUTPUT_DIR),
-            },
-        )
-
-    print(response)
-
-plot_path = OUTPUT_DIR / "happiness_by_region.png"
-
-if plot_path.exists():
-    print(f"\nPlot successfully saved: {plot_path}")
-else:
-    print(f"\nWARNING: Plot was not found at {plot_path}")
+        print(f"\nWARNING: Plot was not found at {plot_path}")
 
 
-# Task 4: Your Own Questions
+    # Task 4: Your Own Questions
 
-# My query 1: Identify the five countries with the lowest happiness scores in 2020.
+    # My query 1: Identify the five countries with the lowest happiness scores in 2020.
 
-my_query_1 = (
-    "Find the five countries with the lowest happiness scores "
-    "in 2020. Show their country names and happiness scores "
-    "in ascending order."
-)
+    my_query_1 = (
+        "Find the five countries with the lowest happiness scores "
+        "in 2020. Show their country names and happiness scores "
+        "in ascending order."
+    )
 
-response_1 = agent.run(
-    my_query_1,
-    reset=False,
-    additional_args={
-        "df": df,
-        "output_dir": str(OUTPUT_DIR),
-    },
-)
+    response_1 = agent.run(
+        my_query_1,
+        reset=False,
+        additional_args={
+            "df": df,
+            "output_dir": str(OUTPUT_DIR),
+        },
+    )
 
-print("\n--- My Query 1 ---")
-print(response_1)
+    print("\n--- My Query 1 ---")
+    print(response_1)
 
-# Comment:
-# The agent generated Python code to identify the five countries with the lowest happiness scores in 2020. 
-# Since the predefined ranking tool only supports descending order, the agent needed additional code to sort the results in ascending order.
-
-
-# My query 2: Analyze the relationship between GDP and happiness across different regions and create a scatter plot.
+    # Comment:
+    # The agent generated Python code to identify the five countries with the lowest happiness scores in 2020. 
+    # Since the predefined ranking tool only supports descending order, the agent needed additional code to sort the results in ascending order.
 
 
-my_query_2 = """
-Calculate the average happiness_score and gdp_per_capita
-for each region across all available years.
+    # My query 2: Analyze the relationship between GDP and happiness across different regions and create a scatter plot.
 
-Create a scatter plot showing the relationship between
-average GDP per capita and average happiness score for each region.
-Label each point with its region name.
 
-Save the plot as regional_gdp_happiness.png
-in the outputs directory.
-"""
-response_2 = agent.run(
-    my_query_2,
-    reset=False,
-    additional_args={
-        "df": df,
-        "output_dir": str(OUTPUT_DIR),
-    },
-)
+    my_query_2 = """
+    Calculate the average happiness_score and gdp_per_capita
+    for each region across all available years.
 
-print("\n--- My Query 2 ---")
-print(response_2)
+    Create a scatter plot showing the relationship between
+    average GDP per capita and average happiness score for each region.
+    Label each point with its region name.
 
-# Comment:
-# The agent generated Python code to group the dataset by region, calculate average GDP per capita and 
-# happiness scores, and create a labeled scatter plot. The plot was successfully saved in the outputs directory. 
-# The agent encountered some code-parsing errors during execution but eventually completed the task.
+    Save the plot as regional_gdp_happiness.png
+    in the outputs directory.
+    """
+    response_2 = agent.run(
+        my_query_2,
+        reset=False,
+        additional_args={
+            "df": df,
+            "output_dir": str(OUTPUT_DIR),
+        },
+    )
 
-print("\n--- Output Files ---")
+    print("\n--- My Query 2 ---")
+    print(response_2)
+    print("\n--- Output Files ---")
 
-for path in OUTPUT_DIR.iterdir():
-    if path.is_file():
-        print(f"Created: {path}")
+    for path in OUTPUT_DIR.iterdir():
+        if path.is_file():
+            print(f"Created: {path}")
 
 
 
@@ -392,13 +386,5 @@ for path in OUTPUT_DIR.iterdir():
 #    It could calculate changes in happiness scores for individual countries and identify which
 #    countries experienced the largest increases or decreases.
 #    This would help analyze trends over time and answer questions about how happiness levels have changed across countries.
-
-
-if __name__ == "__main__":
-
-    # Task 3 queries (all five guided queries)
-
-    # Task 4 queries (both of your custom queries)
-
 
 

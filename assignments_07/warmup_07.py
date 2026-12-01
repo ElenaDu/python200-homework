@@ -783,17 +783,6 @@ tool_agent = ToolCallingAgent(
 )
 
 
-SMOLAGENTS_SYSTEM_PROMPT = (
-    "You are a small data assistant to help analyze files stored in resources/. "
-    "Use the available tools to do any work requested (do not guess). "
-    "Keep answers short and student-friendly."
-)
-
-tool_agent = ToolCallingAgent(
-    tools=TOOLS,
-    model=model,
-    instructions=SMOLAGENTS_SYSTEM_PROMPT,
-)
 
 CODE_INSTRUCTIONS = """
 You are a helpful CSV analysis assistant.

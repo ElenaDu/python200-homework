@@ -134,3 +134,16 @@ def safe_upsert(supabase, records):
     return response.data
 
 
+# --- Idempotency ---
+# Q1
+
+# Idempotency is important in a data pipeline because scripts can fail, lose connection, or be interrupted while processing data.
+# If we restart the pipeline, we want it to produce the same result without creating duplicate records or corrupting existing data.
+
+# For example, imagine a pipeline that downloads weather data for an entire year and inserts it into the weather_raw table.
+# If the script crashes halfway through, some records will already have been inserted.
+# When we restart the script, it may try to insert those same records again, causing duplicate key errors because the date column is the primary key.
+# 
+# Using upsert() instead of insert() makes the pipeline idempotent.
+# Existing records are updated, and missing records are inserted.
+# This allows the pipeline to be safely restarted without creating duplicate records.

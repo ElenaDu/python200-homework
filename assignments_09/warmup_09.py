@@ -47,3 +47,90 @@ def get_client():
 # In a real-world application, RLS should remain enabled when working with sensitive or private information.
 # For example, in a banking application, RLS would ensure that customers can only access their own account information and transactions,
 # and cannot see another customer's data.
+
+# --- Supabase-py CRUD ---
+
+# Q1
+
+from datetime import date
+
+
+def insert_test_record(supabase):
+    today = date.today().isoformat()
+
+    record = {
+        "date": today,
+        "temperature_2m_max": 25.0,
+        "temperature_2m_min": 14.0,
+        "precipitation_sum": 2.5,
+        "wind_speed_10m_max": 18.0
+    }
+
+    response = supabase.table("weather_raw").insert(record).execute()
+
+    print("Test record inserted successfully!")
+    print(response.data)
+
+# If we run this function twice on the same day, the second attempt will fail because a record with today's date already
+# exists in the table. The date column is the primary key.
+#
+# To make the function safe to run multiple times, we can use upsert() instead of insert().
+# Upsert inserts a new record or updates the existing record if the date already exists.
+# 
+# The call would be:
+# supabase.table("weather_raw").upsert(
+#     record, on_conflict="date"
+# ).execute()
+
+
+# Q2
+
+def get_records_by_date_range(supabase, start, end):
+    response = (
+        supabase.table("weather_raw")
+        .select("*")
+        .gte("date", start)
+        .lte("date", end)
+        .execute()
+    )
+
+    return response.data
+
+if __name__ == "__main__":
+    supabase = get_client()
+
+    records = get_records_by_date_range(
+        supabase,
+        "2026-12-11",
+        "2026-12-11"
+    )
+
+    print(records)
+
+
+# Q3 
+#
+# The difference between insert() and upsert() is how they handle records that already exist in the database.
+# 
+# insert() adds a new record. If a record with the same primary key already exists, the operation fails with a duplicate key error.
+# upsert() adds a new record if it does not exist, or updates the existing record if the primary key already exists.
+# 
+# Example of insert():
+# I would use insert() when adding a completely new weather record that I know does not already exist in the weather_raw table.
+# 
+# Example of upsert():
+# I would use upsert() when loading weather data from an API.
+# If a record for a particular date already exists, upsert() updates it instead of causing a duplicate key error.
+
+def safe_upsert(supabase, records):
+    response = (
+        supabase.table("weather_raw")
+        .upsert(records, on_conflict="date")
+        .execute()
+    )
+
+    print(f"Number of rows affected: {len(response.data)}")
+
+    return response.data
+
+

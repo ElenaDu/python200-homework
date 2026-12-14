@@ -1,4 +1,5 @@
 # --- Project 09: Extract + Load Pipeline ---
+# https://go.screenpal.com/watch/cOl2e3naBlR
 
 import requests
 import os
